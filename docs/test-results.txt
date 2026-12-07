@@ -1,0 +1,86 @@
+Tangle final release checks — 8 December 2026 (Africa/Lagos)
+Includes final frontend fixes. Cloud deployment and browser interaction remain pending.
+
+$ npm test
+
+> tangle-workshop@1.0.0 test
+> node --test tests/*.test.ts
+
+✔ the finite vocabulary really describes 256 distinct parcels (6.594896ms)
+✔ known predicate fixtures have the expected meaning and counts (8.993401ms)
+✔ invalid predicates cannot silently accept a parcel (0.252894ms)
+✔ deterministic inputs reproduce the whole puzzle, while round context changes the order (7.876259ms)
+✔ direct onboarding clues always belong to somebody else's controls (4.402056ms)
+✔ the metadata-leak fixture preserves ambiguity and exposes no target-dependent pool offsets (8.24141ms)
+✔ all controls rotate to the next seat each round, including the 2/1/1 split (28.018447ms)
+✔ 900 generated puzzles satisfy independent uniqueness and whole-hand omission checks (1652.968334ms)
+✔ the verifier rejects forged wording, answers, counts, omitted hands and control ownership (10.132695ms)
+✔ invalid generator parameters fail before creating misleading puzzle evidence (0.624773ms)
+✔ live private views omit secrets and other players’ clue hands; controls are enforced (40.290212ms)
+✔ only hosts start; full and started rooms reject new players; input validation is server-owned (26.921195ms)
+✔ simultaneous stale moves cannot silently overwrite; repeated request IDs are idempotent (11.616858ms)
+✔ three delivered parcels expose independently verifiable, redacted proof only after completion (38.604932ms)
+✔ solo practice discloses helper hands on demand and unlocks all four controls (12.3564ms)
+✔ rush deadlines are authoritative and reconnecting after expiry closes the round (10.27159ms)
+✔ persistent development state and hashed sessions survive repository restart (10.254564ms)
+✔ only the host can delete a room, and 24-hour expiry removes retained state (20.087105ms)
+✔ real HTTP and two WebSocket clients synchronize without leaking private cards (70.153946ms)
+✔ HTTP refuses missing auth, foreign origins and oversized bodies; reports development mode honestly (36.703962ms)
+ℹ tests 20
+ℹ suites 0
+ℹ pass 20
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1947.557878
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+Exit code: 0
+
+$ npm run build
+
+> tangle-workshop@1.0.0 build
+> tsc --noEmit && vite build
+
+vite v8.4.1 building client environment for production...
+transforming...
+✓ 24 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                              0.70 kB │ gzip:  0.42 kB
+dist/assets/fraunces-vietnamese-600-normal-BjlAJixd.woff2    6.28 kB
+dist/assets/fraunces-vietnamese-700-normal-DH94m5DZ.woff2    6.34 kB
+dist/assets/dm-sans-latin-ext-400-normal-BtiwyxMk.woff2      7.36 kB
+dist/assets/dm-sans-latin-ext-600-normal-4vooXBpG.woff2      7.42 kB
+dist/assets/dm-sans-latin-ext-500-normal-BJfUCQsA.woff2      7.43 kB
+dist/assets/dm-sans-latin-ext-700-normal-CJIcxD6K.woff2      7.45 kB
+dist/assets/fraunces-vietnamese-600-normal-DlAl5EAR.woff     7.93 kB
+dist/assets/fraunces-vietnamese-700-normal-DxawQjq2.woff     7.99 kB
+dist/assets/dm-sans-latin-ext-400-normal-BjWJ59Pq.woff       9.97 kB
+dist/assets/dm-sans-latin-ext-700-normal-BLI3TTWz.woff      10.01 kB
+dist/assets/dm-sans-latin-ext-600-normal-DRtaDpgU.woff      10.02 kB
+dist/assets/dm-sans-latin-ext-500-normal-DR84L5F-.woff      10.06 kB
+dist/assets/dm-sans-latin-600-normal-Aqo67rzb.woff2         14.14 kB
+dist/assets/dm-sans-latin-400-normal-CW0RaeGs.woff2         14.20 kB
+dist/assets/dm-sans-latin-500-normal-B9HHJjqV.woff2         14.30 kB
+dist/assets/dm-sans-latin-700-normal-DvUfVpUG.woff2         14.34 kB
+dist/assets/fraunces-latin-ext-600-normal-BtzmzP0X.woff2    17.33 kB
+dist/assets/fraunces-latin-ext-700-normal-CanUGppC.woff2    17.66 kB
+dist/assets/fraunces-latin-600-normal-BFCDtZfi.woff2        18.09 kB
+dist/assets/fraunces-latin-700-normal-CEOla-zY.woff2        18.21 kB
+dist/assets/dm-sans-latin-600-normal-BmdmIIQ2.woff          18.32 kB
+dist/assets/dm-sans-latin-400-normal-BwCSEQnW.woff          18.35 kB
+dist/assets/dm-sans-latin-700-normal-CUSSCpQX.woff          18.50 kB
+dist/assets/dm-sans-latin-500-normal-Dr3UlScf.woff          18.52 kB
+dist/assets/fraunces-latin-ext-600-normal-B0Dy4lqi.woff     22.36 kB
+dist/assets/fraunces-latin-600-normal-DL5QCzvS.woff         22.51 kB
+dist/assets/fraunces-latin-700-normal-DTjk5d1Q.woff         22.51 kB
+dist/assets/fraunces-latin-ext-700-normal-DuBstVeD.woff     22.60 kB
+dist/assets/index-9ewL-p7k.css                              52.18 kB │ gzip: 11.48 kB
+dist/assets/index-DmV6h75C.js                              265.04 kB │ gzip: 82.23 kB
+
+✓ built in 122ms
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+Exit code: 0

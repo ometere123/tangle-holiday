@@ -1,0 +1,49 @@
+{
+  "schema": "tangle-netlify-packaging-check-v1",
+  "checkedAt": "2026-12-07T23:15:36.761Z",
+  "passed": true,
+  "method": "Netlify CLI exported zipServer and zipFunctions packagers; no deployment",
+  "server": {
+    "bundler": "nft",
+    "instanceSize": "small",
+    "mainFile": "/workspace/scratch/ee8979294470/tangle/netlify/server/index.ts",
+    "path": "/workspace/scratch/ee8979294470/tangle/.netlify/packaging-check/server/server.tgz",
+    "region": "fra",
+    "routes": [
+      {
+        "pattern": "/api/*",
+        "expression": "^\\/api(?:\\/(.*))\\/?$",
+        "prefer_static": true
+      }
+    ],
+    "runtime": "js",
+    "runtimeVersion": "nodejs24.x",
+    "scale": {
+      "min": 0,
+      "max": 1
+    },
+    "size": 453409
+  },
+  "functions": [
+    {
+      "name": "cleanup-rooms",
+      "runtimeVersion": "nodejs24.x",
+      "runtimeAPIVersion": 2,
+      "schedule": "0 * * * *",
+      "size": 594521
+    }
+  ],
+  "sourceSha256": {
+    "netlify.toml": "765e409230d8548b6c30cc4df6adc66a24b2e9ac959326567362231268233983",
+    "game/puzzle.ts": "8aa8f052f866116001efc097baac61c0aff0d0e29e7529767d6b5821eea496aa",
+    "shared/catalog.ts": "2294be7d310da92c4080e66f59cd5fe2f40024faa5516cb004dedb107e12d74a",
+    "netlify/server/index.ts": "366d256fca81dfe2d834194d68b7c2273187972418d9cf939ce4934aadd70c0f",
+    "netlify/server/app.ts": "cc56e8ba749606f047e8630425c7b0e1858988c54d7c2008a2de6c89e3453256",
+    "netlify/server/game.ts": "87fd06531065b9493282a1f1247ec31c4a300be3995f59b8f6e7d4e32ff62b0b",
+    "netlify/server/repository.ts": "19e3f2ded85f66971454673f42c7c7085a7c25d958a2e9ad3ba856c27b6ce98b",
+    "netlify/functions/cleanup-rooms.ts": "0bd0a16718389476934b75ead4cee81cac06cbe063828680ffdc3f7073ebd25d"
+  },
+  "cloudBuildPassed": false,
+  "deployed": false,
+  "cloudBlocker": "Managed database provisioning needs an authenticated linked Netlify project. Offline full build fails in createSiteDatabase."
+}

@@ -1,0 +1,39 @@
+{
+  "name": "tangle-workshop",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "dev:server": "node --watch scripts/dev-server.ts",
+    "dev:client": "vite --host 127.0.0.1",
+    "build": "tsc --noEmit && vite build",
+    "start": "node scripts/dev-server.ts",
+    "test": "node --test tests/*.test.ts",
+    "audit:puzzles": "node scripts/audit-puzzles.ts",
+    "netlify:dev": "netlify dev",
+    "deploy": "netlify deploy --build --prod"
+  },
+  "dependencies": {
+    "@fontsource/dm-sans": "5.3.1",
+    "@fontsource/fraunces": "5.3.1",
+    "@netlify/database": "2.0.4",
+    "@netlify/server": "0.1.6",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "ws": "8.23.1"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.4",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@types/ws": "8.18.2",
+    "@vitejs/plugin-react": "6.3.1",
+    "netlify-cli": "27.23.1",
+    "typescript": "5.9.3",
+    "vite": "8.4.1"
+  }
+}

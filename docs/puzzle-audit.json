@@ -1,0 +1,46 @@
+{
+  "schema": "tangle-puzzle-audit-v1",
+  "mode": "generated-seed-corpus",
+  "valid": true,
+  "testedSeedStrings": 256,
+  "seedPattern": "audit-{0..testedSeedStrings-1}",
+  "rounds": [
+    1,
+    2,
+    3
+  ],
+  "playerCounts": [
+    2,
+    3,
+    4
+  ],
+  "testedPuzzles": 2304,
+  "configurationsPerPuzzle": 256,
+  "countsByRoundAndPlayers": {
+    "round-1/players-2": 256,
+    "round-1/players-3": 256,
+    "round-1/players-4": 256,
+    "round-2/players-2": 256,
+    "round-2/players-3": 256,
+    "round-2/players-4": 256,
+    "round-3/players-2": 256,
+    "round-3/players-3": 256,
+    "round-3/players-4": 256
+  },
+  "clueCountRange": [
+    4,
+    8
+  ],
+  "clueKindCounts": {
+    "is": 5837,
+    "oneOf": 4603,
+    "differentColour": 147,
+    "isNot": 1751,
+    "sameColour": 178
+  },
+  "minimumOmissionCount": 2,
+  "failureCount": 0,
+  "failures": [],
+  "durationMs": 3624,
+  "scope": "Finite seeded correctness corpus; not a statistical guarantee over all seeds, a multiplayer test, or a measurement of fun."
+}

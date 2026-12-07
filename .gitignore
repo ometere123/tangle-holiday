@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.netlify/
+.local/
+.tangle-local/
+.env
+.env.*
+!.env.example
+test-results/
+*.log
