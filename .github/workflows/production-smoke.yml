@@ -1,0 +1,32 @@
+name: Tangle production verification
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - 'game/**'
+      - 'shared/**'
+      - 'netlify/**'
+      - 'netlify.toml'
+      - 'package*.json'
+      - 'scripts/smoke-production.mjs'
+      - '.github/workflows/production-smoke.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: tangle-production-smoke
+  cancel-in-progress: true
+jobs:
+  live-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Verify hosted application
+        run: node scripts/smoke-production.mjs
+        env:
+          TANGLE_URL: https://tangle-holiday.netlify.app
