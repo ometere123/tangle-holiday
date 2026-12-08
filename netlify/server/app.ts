@@ -10,7 +10,8 @@ import type { Repository } from './repository.ts';
 import { AppError } from './errors.ts';
 import { RoomService, roomView } from './game.ts';
 
-const MAX_BODY_BYTES = 32 * 1024;
+const MAX_BODY_BYTES = 16 * 1024;
+const MAX_GIFT_BODY_BYTES = 32 * 1024;
 interface SocketSession { code: string; playerId: string; revision: number }
 interface AppOptions { repository: Repository; staticDirectory?: string; now?: () => number; rateLimits?: boolean }
 
@@ -44,10 +45,11 @@ function json(res: ServerResponse, status: number, value: unknown): void {
   res.end(JSON.stringify(value));
 }
 
-async function body(req: IncomingMessage): Promise<Record<string, unknown>> {
+async function body(req: IncomingMessage, allowGiftPhoto = false): Promise<Record<string, unknown>> {
+  const maxBytes = allowGiftPhoto ? MAX_GIFT_BODY_BYTES : MAX_BODY_BYTES;
   const contentType = req.headers['content-type'] ?? '';
   if (!contentType.startsWith('application/json')) throw new AppError(415, 'json_required', 'Send this request as JSON.');
-  if (Number(req.headers['content-length'] ?? 0) > MAX_BODY_BYTES) {
+  if (Number(req.headers['content-length'] ?? 0) > maxBytes) {
     req.resume();
     throw new AppError(413, 'payload_too_large', 'That message is too large for this workshop.');
   }
@@ -55,7 +57,7 @@ async function body(req: IncomingMessage): Promise<Record<string, unknown>> {
   let size = 0;
   for await (const chunk of req.iterator({ destroyOnReturn: false })) {
     size += chunk.length;
-    if (size > MAX_BODY_BYTES) {
+    if (size > maxBytes) {
       req.resume();
       throw new AppError(413, 'payload_too_large', 'That message is too large for this workshop.');
     }
@@ -65,7 +67,11 @@ async function body(req: IncomingMessage): Promise<Record<string, unknown>> {
   try { parsed = JSON.parse(Buffer.concat(chunks).toString('utf8')); }
   catch { throw new AppError(400, 'invalid_json', 'That request could not be read. Please try again.'); }
   if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new AppError(400, 'invalid_json', 'Send a JSON object.');
-  return parsed as Record<string, unknown>;
+  const input = parsed as Record<string, unknown>;
+  if (size > MAX_BODY_BYTES && (!allowGiftPhoto || !input.action || typeof input.action !== 'object' || (input.action as Record<string, unknown>).type !== 'gift-save')) {
+    throw new AppError(413, 'payload_too_large', 'That message is too large for this workshop.');
+  }
+  return input;
 }
 
 function bearer(req: IncomingMessage): string {
@@ -235,7 +241,7 @@ export function createTangleServer(options: AppOptions) {
       }
       if (req.method === 'POST' && endpoint === 'actions') {
         limit(`action:${createHash('sha256').update(token).digest('hex')}`, 180);
-        const input = await body(req) as unknown as ActionRequest;
+        const input = await body(req, true) as unknown as ActionRequest;
         try {
           const result = await service.act(code, token, input);
           publish(result.room);

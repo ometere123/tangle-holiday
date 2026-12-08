@@ -268,6 +268,21 @@ test('HTTP refuses missing auth, foreign origins and oversized bodies; reports d
   assert.equal((await request(`/api/rooms/${demo.room.code}`)).status, 401);
   assert.equal((await request('/api/rooms', 'POST', { name: 'Nope' }, undefined, { Origin: 'https://unrelated.example' })).status, 403);
   assert.equal((await request('/api/rooms', 'POST', { name: 'x'.repeat(20_000) })).status, 413);
+  const oversizeMove = await request(`/api/rooms/${demo.room.code}/actions`, 'POST', {
+    action: { type: 'chat', text: 'x'.repeat(20_000) }, expectedRevision: demo.room.revision, requestId: randomUUID(),
+  }, demo.session.token);
+  assert.equal(oversizeMove.status, 413);
+  const gift = (await request('/api/rooms', 'POST', { name: 'Giver', recipient: 'Friend' })).data;
+  const photoDraft = { chapter: 'past', title: 'A photo', message: 'Memory', emblem: 'heart', photo: 'x'.repeat(20_000) };
+  const invalidPhoto = await request(`/api/rooms/${gift.room.code}/actions`, 'POST', {
+    action: { type: 'gift-save', draft: photoDraft }, expectedRevision: gift.room.revision, requestId: randomUUID(),
+  }, gift.session.token);
+  assert.equal(invalidPhoto.status, 400); // Large gift requests reach the bounded photo validator.
+  assert.equal(invalidPhoto.data.error.code, 'invalid_gift');
+  const oversizedPhoto = await request(`/api/rooms/${gift.room.code}/actions`, 'POST', {
+    action: { type: 'gift-save', draft: { ...photoDraft, photo: 'x'.repeat(33_000) } }, expectedRevision: gift.room.revision, requestId: randomUUID(),
+  }, gift.session.token);
+  assert.equal(oversizedPhoto.status, 413);
   const future = await request(`/api/rooms/${demo.room.code}/audit`, 'GET', undefined, demo.session.token);
   assert.equal(future.status, 409);
   assert.equal(future.data.error.code, 'audit_locked');
