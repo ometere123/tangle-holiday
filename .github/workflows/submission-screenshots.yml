@@ -1,0 +1,37 @@
+name: Capture live Tangle submission screenshots
+on:
+  push:
+    branches: [submission-screenshots]
+    paths:
+      - '.github/workflows/submission-screenshots.yml'
+      - 'scripts/capture-submission.mjs'
+permissions:
+  contents: write
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install browser only
+        run: |
+          npm install --no-save --package-lock=false playwright
+          npx playwright install chromium
+      - name: Capture the live production application
+        run: node scripts/capture-submission.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tangle-live-screenshots
+          path: submission-screenshots/*.png
+      - name: Publish screenshots on isolated branch
+        if: success()
+        run: |
+          git config user.name "Tangle Screenshot Bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add submission-screenshots/*.png
+          git commit -m "Capture actual production UI (fictional workshop)"
+          git push origin HEAD:submission-screenshots
