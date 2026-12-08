@@ -6,6 +6,8 @@ import type { Action, ActionRequest, Audit, Certificate, Mode, RoomView, Score, 
 import type { StoredPlayer, StoredRoom } from './model.ts';
 import type { Repository } from './repository.ts';
 import { AppError } from './errors.ts';
+import { newGift, giftView, sealGift, saveGiftEntry, removeGiftEntry, recipientView, openGift, requireRecipient } from './gift.ts';
+import { GIFT_RETENTION_DAYS } from '../../shared/gifting.ts';
 
 const ROOM_LIFETIME = 24 * 60 * 60 * 1000;
 const RUSH_SECONDS = 120;
@@ -175,6 +177,7 @@ export function roomView(room: StoredRoom, playerId: string, connected = new Set
     feedback: room.feedback ? { ...room.feedback } : null,
     chat: structuredClone(room.chat), score: scoreFor(room), recap: structuredClone(room.recap),
     certificate: room.phase === 'round-complete' || room.phase === 'complete' ? certificate(puzzle!) : null,
+    ...(room.gift ? { gift: giftView(room, playerId) } : {}),
   };
 }
 
@@ -183,7 +186,7 @@ export class RoomService {
   now: () => number;
   constructor(repository: Repository, now: () => number = Date.now) { this.repository = repository; this.now = now; }
 
-  async create(input: { name?: unknown; mode?: unknown; demo?: unknown }): Promise<{ room: StoredRoom; playerId: string; session: Session }> {
+  async create(input: { name?: unknown; mode?: unknown; demo?: unknown; recipient?: unknown }): Promise<{ room: StoredRoom; playerId: string; session: Session }> {
     const name = cleanName(input.name);
     if (input.mode !== undefined && input.mode !== 'cozy' && input.mode !== 'rush') throw new AppError(400, 'invalid_mode', 'Choose cozy or rush mode.');
     if (input.demo !== undefined && typeof input.demo !== 'boolean') throw new AppError(400, 'invalid_demo', 'Practice mode must be true or false.');
@@ -197,6 +200,10 @@ export class RoomService {
       attempts: 0, hints: [], demoRevealed: [], feedback: null, chat: [], recap: [],
       requestIds: [], lastCheckAt: 0, completedAt: null,
     };
+    if (input.recipient !== undefined) {
+      room.gift = newGift(input.recipient, room.demo);
+      if (!room.demo) room.expiresAt = now + GIFT_RETENTION_DAYS * ROOM_LIFETIME;
+    }
     if (room.demo) startRoom(room, now);
     for (let tries = 0; tries < 8; tries++) {
       room.code = makeCode();
@@ -275,6 +282,13 @@ export class RoomService {
   }
 
   private apply(room: StoredRoom, player: StoredPlayer, action: Action, now: number): void {
+    if (action.type === 'gift-save') { saveGiftEntry(room, player, action.draft); return; }
+    if (action.type === 'gift-remove') { removeGiftEntry(room, player.id, action.chapter); return; }
+    if (action.type === 'gift-seal') {
+      if (player.id !== room.hostId) throw new AppError(403, 'host_only', 'Only the host can seal the gift.');
+      if (!room.gift || room.phase !== 'lobby') throw new AppError(409, 'gift_locked', 'This gift cannot be sealed now.');
+      sealGift(room); return;
+    }
     if (action.type === 'chat') {
       if (typeof action.text !== 'string') throw new AppError(400, 'invalid_message', 'Write a short message first.');
       const text = action.text.trim().replace(/[\u0000-\u001f\u007f-\u009f]/g, ' ');
@@ -286,6 +300,7 @@ export class RoomService {
       if (player.id !== room.hostId) throw new AppError(403, 'host_only', 'Only the host can start the workshop.');
       if (room.phase !== 'lobby') throw new AppError(409, 'already_started', 'This workshop has already started.');
       if (room.players.length < 2 && !room.demo) throw new AppError(409, 'need_players', 'Invite at least one friend before starting.');
+      sealGift(room);
       startRoom(room, now);
       return;
     }
@@ -296,6 +311,20 @@ export class RoomService {
       return;
     }
     if (room.phase !== 'playing') throw new AppError(409, 'round_closed', 'This parcel is not accepting changes.');
+    if (action.type === 'gift-demo-guide') {
+      if (!room.demo || !room.gift?.fictional) throw new AppError(403, 'practice_only', 'The guided tour is only available in a fictional solo gift.');
+      room.demoRevealed = [1, 2, 3];
+      const target = activePuzzle(room).solution;
+      const attr = ATTRIBUTES.find(key => room.parcel![key] !== target[key]);
+      if (attr) {
+        (room.parcel! as Record<Attribute, string>)[attr] = target[attr];
+        if (room.hints.length < 2) room.hints.push(`Guided practice: ${attr} → ${VALUE_LABELS[target[attr]]}.`);
+        room.feedback = { kind: 'info', message: `Guided practice built the ${attr}. Read the revealed helper clues and try the next piece.`, at: now };
+      } else {
+        room.feedback = { kind: 'info', message: 'All four parts match. Check the parcel to open this chapter.', at: now };
+      }
+      return;
+    }
     if (action.type === 'set') {
       if (!ATTRIBUTES.includes(action.attribute)) throw new AppError(400, 'invalid_attribute', 'Choose shape, paper, ribbon or tag.');
       if (!(DOMAIN[action.attribute] as readonly string[]).includes(action.value)) throw new AppError(400, 'invalid_value', 'That option is not available in the workshop.');
@@ -328,6 +357,26 @@ export class RoomService {
       return;
     }
     throw new AppError(400, 'invalid_action', 'That workshop action is not supported.');
+  }
+
+  async recipientGift(codeInput: string, key: string, action: 'read' | 'open' | 'delete') {
+    const code = normalizeCode(codeInput);
+    const now = this.now();
+    if (action === 'read') {
+      const room = await this.repository.get(code);
+      if (!room) throw new AppError(404, 'room_not_found', 'This gift is no longer hosted.');
+      assertNotExpired(room, now);
+      return { room, result: recipientView(room, key) };
+    }
+    const changed = await this.repository.mutate(code, room => {
+      assertNotExpired(room, now);
+      requireRecipient(room, key);
+      if (action === 'delete') { delete room.gift; room.revision++; room.updatedAt = now; return null; }
+      openGift(room, key);
+      room.revision++; room.updatedAt = now;
+      return recipientView(room, key);
+    });
+    return { room: changed.room, result: changed.value };
   }
 
   async audit(code: string, token: string): Promise<Audit> {

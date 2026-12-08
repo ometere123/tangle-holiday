@@ -1,3 +1,4 @@
+import type { GiftDraft, GiftView, Chapter } from './gifting.ts';
 import type { Attribute, Clue, Hand, Parcel, Puzzle } from '../game/puzzle.ts';
 
 export type Mode = 'cozy' | 'rush';
@@ -71,9 +72,14 @@ export interface RoomView {
   score: Score;
   recap: RoundRecap[];
   certificate: Certificate | null;
+  gift?: GiftView | null;
 }
 
 export type Action =
+  | { type: 'gift-save'; draft: GiftDraft }
+  | { type: 'gift-remove'; chapter: Chapter }
+  | { type: 'gift-seal' }
+  | { type: 'gift-demo-guide' }
   | { type: 'start' }
   | { type: 'set'; attribute: Attribute; value: string }
   | { type: 'check' }

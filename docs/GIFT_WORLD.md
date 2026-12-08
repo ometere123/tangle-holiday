@@ -1,0 +1,21 @@
+# Tangle · A world made by your people
+
+The optional gift workshop extends the existing three-round cooperative game. It does not replace classic rooms or their puzzle guarantees. Each solved or timed-out parcel becomes one part of a world: a house (Remember), a tree (Make) and a lantern (Look forward). Its geometry, body, trim and emblem are driven by the actual authoritative parcel controls. This is not merely a message appended to a score screen.
+
+## User flow
+
+1. Host chooses a personal keepsake, names the recipient and invites 1–3 friends. Classic wrapping remains available by turning the keepsake option off.
+2. Every friend may contribute one title, message, emblem and optional resized photo per chapter. Remember optionally includes a two-choice memory question; Look forward optionally includes an all-day calendar date. People who prefer not to contribute personal information can still play.
+3. The host seals saved entries (or seals when starting the game), which locks edits and enables a separate private recipient link. The host can seal and send without a group or without starting a game.
+4. The crew builds each landmark with its actual rotating controls and private clue hands. The corresponding chapter opens upon round completion, including a Rush timeout. Puzzle score and gift availability are independent.
+5. The recipient page opens from the private link. It polls the durable server for newly released chapters. A recipient can open every chapter without waiting for the game. Early opening does not alter the crew's game score or claim they completed a puzzle. Unplayed landmarks use labeled defaults; the early-opened recipient's artwork stays fixed.
+6. Fully revealed gifts have an interactive offline HTML export, an optional original synthesized music-box motif derived from the landmarks, and calendar files for dated invitations. Recipient can remove hosted gift contents, while host can delete the whole workshop. Offline copies cannot be recalled.
+7. The fictional solo demo features labeled fictional contributions and guided practice moves; it does not simulate real people. All puzzle decisions are still server-authoritative.
+
+## Privacy and limits
+
+The existing Postgres JSONB room row stores the gift. No schema migration or external paid service is needed. Each seat has at most one entry in each chapter (12 entries maximum). Each message is limited to 600 characters, and each optional photo is converted on-device to bounded JPEG data (24,000 characters maximum). The recipient capability is a distinct server-derived HMAC of the existing secret room seed and is exposed only to the host after sealing. The recipient link uses a URL fragment, and API access requires its bearer capability. It is not authentication of a real-world identity: anyone given the private link can read and delete the gift. Before reveal, other players get only counts and each sees only their own draft. Recipient and other seats cannot retrieve unopened entry text or images. Recipient early reveal never discloses locked entries through the gameplay view. Puzzle audit does not include gift contents or access keys. The gift mode has a 30-day hosting window; classic rooms and demo remain 24 hours. The existing cleanup job deletes expired rows. No permanent hosted availability is promised; recipients should download their keepsake. Individual voice uploads, payments, physical hunts and time capsules are not included in this release.
+
+## Verification
+
+`tests/gifting.test.ts` covers draft ownership, sealing, access control, chapter progression, persistence using the local file adapter, redacted audit, early opening, deletion, Rush expiry, fictional guided demo and validation. `.github/workflows/gift-world.yml` builds and tests on Node 24, and `scripts/smoke-gift-world.mjs` exercises four production WebSocket seats, independently enumerates the 256 possible parcels, verifies that every original hand is essential, checks the actual resulting landmarks and recipient visibility, verifies reconnection, tests recipient opening/deletion and guided demo, then cleans up temporary rooms. It waits specifically for the `giftWorld: v1` production health response. This is automated verification, not evidence of user enjoyment or browser usability.

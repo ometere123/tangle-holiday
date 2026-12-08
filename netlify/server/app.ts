@@ -10,7 +10,7 @@ import type { Repository } from './repository.ts';
 import { AppError } from './errors.ts';
 import { RoomService, roomView } from './game.ts';
 
-const MAX_BODY_BYTES = 16 * 1024;
+const MAX_BODY_BYTES = 32 * 1024;
 interface SocketSession { code: string; playerId: string; revision: number }
 interface AppOptions { repository: Repository; staticDirectory?: string; now?: () => number; rateLimits?: boolean }
 
@@ -171,7 +171,7 @@ export function createTangleServer(options: AppOptions) {
         json(res, 200, {
           ok: true, app: 'Tangle', primitive: 'Netlify Server', storage: repository.kind,
           runtime: process.version, transport: 'WebSocket',
-          environment: local ? 'local-development' : 'netlify',
+          environment: local ? 'local-development' : 'netlify', giftWorld: 'v1',
           note: local ? 'This is the explicit development adapter; production requires Netlify Database.' : 'Persistent room state uses transactional Postgres.',
         });
         return;
@@ -183,7 +183,7 @@ export function createTangleServer(options: AppOptions) {
         json(res, 201, { room: roomView(result.room, result.playerId, connected(result.room.code), service.now()), session: result.session });
         return;
       }
-      const match = pathname.match(/^\/api\/rooms\/([A-Za-z2-9]{6})(?:\/(join|actions|audit))?$/);
+      const match = pathname.match(/^\/api\/rooms\/([A-Za-z2-9]{6})(?:\/(join|actions|audit|gift))?$/);
       if (!match) throw new AppError(404, 'not_found', 'That workshop endpoint does not exist.');
       const code = match[1]!.toUpperCase();
       const endpoint = match[2];
@@ -194,6 +194,20 @@ export function createTangleServer(options: AppOptions) {
         publish(result.room);
         json(res, 201, { room: roomView(result.room, result.playerId, connected(code), service.now()), session: result.session });
         return;
+      }
+      if (endpoint === 'gift') {
+        const key = bearer(req);
+        limit(`gift:${ip}`, 60);
+        if (req.method === 'GET') {
+          const result = await service.recipientGift(code, key, 'read');
+          json(res, 200, result.result); return;
+        }
+        if (req.method === 'POST' || req.method === 'DELETE') {
+          const result = await service.recipientGift(code, key, req.method === 'POST' ? 'open' : 'delete');
+          publish(result.room);
+          json(res, 200, result.result ?? { deleted: true }); return;
+        }
+        throw new AppError(405, 'method_not_allowed', 'That method is not supported here.');
       }
       const token = bearer(req);
       if (req.method === 'DELETE' && endpoint === undefined) {

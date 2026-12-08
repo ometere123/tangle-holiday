@@ -1,3 +1,4 @@
+import type { StoredGift } from './gift.ts';
 import type { Parcel, Puzzle } from '../../game/puzzle.ts';
 import type { ChatMessage, Feedback, Mode, Phase, RoundRecap } from '../../shared/types.ts';
 
@@ -33,5 +34,6 @@ export interface StoredRoom {
   requestIds: string[];
   lastCheckAt: number;
   completedAt: number | null;
+  gift?: StoredGift;
 }
 

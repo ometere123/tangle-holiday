@@ -1,0 +1,44 @@
+name: Gift World release verification
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - 'game/**'
+      - 'shared/**'
+      - 'netlify/**'
+      - 'netlify.toml'
+      - 'package*.json'
+      - 'tests/**'
+      - 'scripts/smoke-gift-world.mjs'
+      - '.github/workflows/gift-world.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: tangle-gift-world-verification
+  cancel-in-progress: true
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci
+      - run: npm run build
+      - run: npm test
+  live-gift-world:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Verify real production gift and four-player game
+        run: node scripts/smoke-gift-world.mjs
+        env:
+          TANGLE_URL: https://tangle-holiday.netlify.app

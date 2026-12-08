@@ -1,6 +1,8 @@
 # Tangle
 
-**A little teamwork. A lot of ribbon.**
+**Some gifts take all of us.**
+
+Tangle now includes an optional personal Gift World: collaboratively build a snowy memory house, friendship tree and promise lantern with your real puzzle controls. Add private memories, photos, optional memory questions and dated invitations before sealing. The recipient receives a separate private link and can open without completing the game. The completed world can be exported as an offline keepsake. No AI or payments required. [Gift World documentation](docs/GIFT_WORLD.md).
 
 Tangle is a cooperative holiday wrapping game for two to four people. Everyone has a private part of the order and controls a different part of the present. Read your clues, talk to your friends, and deliver three parcels together.
 
@@ -8,7 +10,7 @@ The defining mechanic is checkable: every original order has exactly one valid p
 
 Built for **Netlify Unwrapped 2026, Track 1: Holiday games**, using **Netlify Server** for the authoritative multiplayer game and **Netlify Database** for production persistence. No AI model, shopping API, email service, payment service, or content API is required.
 
-**Delivery status:** Source implementation, automated tests and local packaging are complete. Public Netlify deployment and browser validation remain pending; see the verification report.
+**Delivery status:** The original game was deployed and passed the hosted production smoke suite. The Gift World release adds a dedicated CI and hosted verification workflow; consult [GitHub Actions](https://github.com/ometere123/tangle-holiday/actions) for its observed status. Browser validation is separate.
 
 ## Start locally
 
